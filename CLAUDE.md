@@ -50,7 +50,7 @@ YOUTUBE/
 
 ```bash
 # Start the API server
-.venv\Scripts\python -m uvicorn servers.api.v1.main:app --reload --host 0.0.0.0 --port 8000
+.venv\Scripts\python -m uvicorn servers.api.v1.main:app --reload --host 127.0.0.1 --port 8000
 
 # Or via launcher
 cd launcher && start_api.cmd
@@ -91,6 +91,7 @@ cd tests && python test_advanced.py
 - The `.venv` is a uv-managed virtual environment (not conda). When running from a terminal that already has conda active, always invoke `.venv\Scripts\python.exe` directly.
 - `yt-dlp` metadata extraction is slower than the other two fetchers (~2-5s) because it parses the full video page.
 - `youtube-comment-downloader` fetches comments via generator — for videos with millions of comments, always set `max_comments` to avoid long waits.
+- The REST API has no authentication: it binds to 127.0.0.1 and only accepts local hosts and origins. `CORS_ORIGINS` and `ALLOWED_HOSTS` open it up.
 - Search and channel tools are exposed through the MCP server and `advanced/` only, not the REST API.
 - yt-dlp needs a JavaScript runtime (Node 22+ or deno) for full YouTube support.
 - The `basic/main.py` script only handles transcripts (the original functionality). The metadata and comments features are in `advanced/` and the API only.

@@ -2,11 +2,11 @@ services:
   api:
     build: .
     ports:
-      - "8000:8000"
-    environment:
-      # Tighten CORS for production — comma-separated origins:
-      # CORS_ORIGINS: "https://myapp.com,https://admin.myapp.com"
-      CORS_ORIGINS: "*"
+      - "127.0.0.1:8000:8000"  # no authentication: keep it on this machine
+    # Only this machine is allowed by default. To open access, comma-separated:
+    # environment:
+    #   CORS_ORIGINS: "https://myapp.com,https://admin.myapp.com"
+    #   ALLOWED_HOSTS: "api.myapp.com"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]

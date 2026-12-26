@@ -252,7 +252,7 @@ cd launcher
 start_api.cmd
 
 # Or directly
-.venv\Scripts\python -m uvicorn servers.api.v1.main:app --reload --host 0.0.0.0 --port 8000
+.venv\Scripts\python -m uvicorn servers.api.v1.main:app --reload --host 127.0.0.1 --port 8000
 
 # Server runs at http://localhost:8000
 # API docs at http://localhost:8000/docs
@@ -349,7 +349,7 @@ if result["success"]:
 cd launcher && start_api.cmd
 
 # Using uvicorn directly (use the project's venv Python)
-.venv\Scripts\python -m uvicorn servers.api.v1.main:app --reload --host 0.0.0.0 --port 8000
+.venv\Scripts\python -m uvicorn servers.api.v1.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 **Example API calls:**
@@ -532,9 +532,10 @@ curl "http://localhost:8000/health"
 | Python Version | 3.12+ | Minimum required version |
 | Default Languages | `en,fr,es,de,pt` | Language priority order |
 | Default Max Comments | `100` | Comments per request |
-| API Host | `0.0.0.0` | Server binding address |
+| API Host | `127.0.0.1` | Server binding address (this machine only) |
 | API Port | `8000` | Server port |
-| CORS Origins | `*` | Allowed origins (all) |
+| `CORS_ORIGINS` | localhost only | Extra allowed web origins, comma-separated |
+| `ALLOWED_HOSTS` | localhost only | Extra accepted `Host` names, comma-separated |
 
 ### Language Priority (Transcripts)
 

@@ -101,7 +101,7 @@ This starts:
 
 ### CORS (production)
 
-Set the `CORS_ORIGINS` environment variable in `docker-compose.yml` to restrict which domains can call the API:
+The REST API only accepts local web origins by default. Set `CORS_ORIGINS` in `docker-compose.yml` to allow more:
 
 ```yaml
 environment:

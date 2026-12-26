@@ -5,14 +5,17 @@ A REST API for fetching YouTube video transcripts with multi-language support,
 automatic translation, and time-based chunking capabilities.
 
 Run the server:
-    uvicorn main:app --reload --host 0.0.0.0 --port 8000
+    uvicorn main:app --reload --host 127.0.0.1 --port 8000
 
 Or from the project root:
-    uvicorn servers.api.v1.main:app --reload --host 0.0.0.0 --port 8000
+    uvicorn servers.api.v1.main:app --reload --host 127.0.0.1 --port 8000
 """
+
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.openapi.utils import get_openapi
 
 from . import __version__
@@ -68,19 +71,26 @@ requests.post("http://localhost:8000/api/v1/comments/fetch",
 )
 
 # ============================================================================
-# CORS Middleware
+# Access Control
 # ============================================================================
+# The API has no authentication, so by default it only serves this machine.
+# CORS_ORIGINS and ALLOWED_HOSTS (comma-separated) open it to more sites and hosts.
 
-import os
+def _env_list(name: str) -> list[str]:
+    return [item.strip() for item in os.getenv(name, "").split(",") if item.strip()]
 
-_allowed_origins = os.getenv("CORS_ORIGINS", "*").split(",")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_allowed_origins,
-    allow_credentials=True,
+    allow_origins=_env_list("CORS_ORIGINS"),
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["*"],
     allow_headers=["*"],
+)
+
+app.add_middleware(
+    TrustedHostMiddleware,
+    allowed_hosts=["localhost", "127.0.0.1", *_env_list("ALLOWED_HOSTS")],
 )
 
 # ============================================================================
@@ -217,7 +227,7 @@ if __name__ == "__main__":
 
     uvicorn.run(
         "main:app",
-        host="0.0.0.0",
+        host="127.0.0.1",
         port=8000,
         reload=True,
         log_level="info"

@@ -57,7 +57,7 @@ echo.
 echo Press Ctrl+C to stop the server.
 echo.
 
-"%PYTHON%" -m uvicorn servers.api.v1.main:app --host 0.0.0.0 --port 8000 --reload
+"%PYTHON%" -m uvicorn servers.api.v1.main:app --host 127.0.0.1 --port 8000 --reload
 
 :: Keep window open if server crashes
 echo.

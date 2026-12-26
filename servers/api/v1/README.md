@@ -28,10 +28,10 @@ uv sync
 ```bash
 # From the v1 directory
 cd servers/api/v1
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
 
 # Or from the project root
-uvicorn servers.api.v1.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn servers.api.v1.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ## API Documentation
@@ -280,19 +280,14 @@ The API returns structured error responses with the following error types:
 | `ValueError` | Invalid video URL format |
 | `Exception` | Unexpected server error |
 
-## CORS Configuration
+## Access Control
 
-By default, CORS is configured to allow all origins (`*`). For production, modify the `CORSMiddleware` configuration in `main.py`:
+The API has no authentication, so by default it only serves this machine: it binds to `127.0.0.1` and only accepts local `Host` names and web origins. Two environment variables (comma-separated) open it up:
 
-```python
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["https://your-domain.com"],
-    allow_credentials=True,
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
-)
-```
+- `CORS_ORIGINS`: extra web origins allowed to call the API, e.g. `https://myapp.com`
+- `ALLOWED_HOSTS`: extra host names the API answers to, e.g. `api.myapp.com`
+
+Add authentication before exposing the API to a network.
 
 ## Language Fallback Strategy
 
