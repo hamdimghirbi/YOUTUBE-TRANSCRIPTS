@@ -1,0 +1,26 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Tighten CORS for production — comma-separated origins:
+      # CORS_ORIGINS: "https://myapp.com,https://admin.myapp.com"
+      CORS_ORIGINS: "*"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  mcp:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8001"
+    command: ["python", "mcp/youtube_mcp.py"]
+    restart: unless-stopped

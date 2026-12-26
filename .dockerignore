@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+*.egg-info/
+.ruff_cache/
+tests/
+launcher/
+basic/
+skill/
+*.md
+!requirements*.txt

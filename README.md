@@ -204,7 +204,7 @@ pip install -r requirements.txt
 | Package | Version | Description |
 |---------|---------|-------------|
 | `youtube-transcript-api` | >=1.2.3 | YouTube transcript extraction |
-| `yt-dlp` | >=2024.1.0 | Video metadata extraction |
+| `yt-dlp[default]` | >=2025.11.12 | Metadata, search and channel extraction |
 | `youtube-comment-downloader` | >=0.1.68 | Comment scraping |
 | `fastapi` | >=0.109.0 | Web framework for REST API |
 | `uvicorn[standard]` | >=0.27.0 | ASGI server |

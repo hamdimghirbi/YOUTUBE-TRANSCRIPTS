@@ -21,6 +21,8 @@ class YouTubeMetadataFetcher:
         "no_warnings": True,
         "skip_download": True,
         "extract_flat": False,
+        # yt-dlp needs a JS runtime for YouTube and only enables deno by default
+        "js_runtimes": {"deno": {}, "node": {}},
     }
 
     def extract_video_id(self, url: str) -> str:

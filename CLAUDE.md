@@ -21,7 +21,10 @@ YOUTUBE/
 ├── advanced/                         # Core logic modules (no framework dependency)
 │   ├── youtube_transcript_fetcher.py # Transcript fetching with language fallback
 │   ├── youtube_metadata_fetcher.py   # Metadata via yt-dlp
-│   └── youtube_comments_fetcher.py   # Comments via youtube-comment-downloader
+│   ├── youtube_comments_fetcher.py   # Comments via youtube-comment-downloader
+│   ├── youtube_search_fetcher.py     # Video/channel search via yt-dlp
+│   └── youtube_channel_fetcher.py    # Channel info, uploads, metrics via yt-dlp
+├── mcp/youtube_mcp.py                # MCP server (needs mcp<2)
 ├── basic/main.py                     # Simple CLI transcript script
 ├── servers/api/v1/                   # FastAPI REST API
 │   ├── main.py                       # App entry point, CORS, routers
@@ -60,6 +63,9 @@ ruff check .
 
 # Run tests
 cd tests && python test_advanced.py
+
+# Offline tests for search and channels
+.venv\Scripts\python -m pytest tests/test_search_and_channels.py
 ```
 
 ## API Endpoints
@@ -85,4 +91,6 @@ cd tests && python test_advanced.py
 - The `.venv` is a uv-managed virtual environment (not conda). When running from a terminal that already has conda active, always invoke `.venv\Scripts\python.exe` directly.
 - `yt-dlp` metadata extraction is slower than the other two fetchers (~2-5s) because it parses the full video page.
 - `youtube-comment-downloader` fetches comments via generator — for videos with millions of comments, always set `max_comments` to avoid long waits.
+- Search and channel tools are exposed through the MCP server and `advanced/` only, not the REST API.
+- yt-dlp needs a JavaScript runtime (Node 22+ or deno) for full YouTube support.
 - The `basic/main.py` script only handles transcripts (the original functionality). The metadata and comments features are in `advanced/` and the API only.

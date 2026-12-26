@@ -1,0 +1,5 @@
+# YouTube MCP — Additional Dependencies
+
+# Core MCP framework
+# 2.x renamed FastMCP, which youtube_mcp.py uses
+mcp[cli]>=1.0.0,<2

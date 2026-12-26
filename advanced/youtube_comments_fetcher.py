@@ -30,7 +30,7 @@ class YouTubeCommentsFetcher:
     def fetch_comments(
         self,
         video_url: str,
-        max_comments: int = 100,
+        max_comments: int = 50,
         sort_by: int = 1,
     ) -> Dict:
         """
@@ -95,7 +95,7 @@ class YouTubeCommentsFetcher:
 # Convenience function
 def get_youtube_comments(
     video_url: str,
-    max_comments: int = 100,
+    max_comments: int = 50,
     sort_by: int = 1,
 ) -> Dict:
     """Quick function to fetch YouTube video comments."""

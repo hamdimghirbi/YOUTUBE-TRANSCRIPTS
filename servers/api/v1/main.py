@@ -71,9 +71,13 @@ requests.post("http://localhost:8000/api/v1/comments/fetch",
 # CORS Middleware
 # ============================================================================
 
+import os
+
+_allowed_origins = os.getenv("CORS_ORIGINS", "*").split(",")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Configure appropriately for production
+    allow_origins=_allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
