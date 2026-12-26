@@ -17,7 +17,7 @@ services:
   mcp:
     build: .
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"  # no authentication: keep it on this machine
     environment:
       MCP_TRANSPORT: streamable-http
       MCP_HOST: "0.0.0.0"

@@ -27,7 +27,9 @@ from pathlib import Path
 from functools import lru_cache
 from typing import Literal, Optional
 
+import anyio
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 # ---------------------------------------------------------------------------
@@ -50,7 +52,20 @@ _mcp_transport = os.getenv("MCP_TRANSPORT", "streamable-http")
 _mcp_host = os.getenv("MCP_HOST", "127.0.0.1")
 _mcp_port = int(os.getenv("MCP_PORT", "8001"))
 
-mcp = FastMCP("youtube_mcp", host=_mcp_host, port=_mcp_port)
+# The server has no authentication, so only accept requests addressed to this machine.
+# Set explicitly because the SDK skips this check when binding to 0.0.0.0 (Docker).
+_local_hosts = ["localhost:*", "127.0.0.1:*", "[::1]:*"]
+
+mcp = FastMCP(
+    "youtube_mcp",
+    host=_mcp_host,
+    port=_mcp_port,
+    transport_security=TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=_local_hosts,
+        allowed_origins=[f"http://{h}" for h in _local_hosts],
+    ),
+)
 
 # ---------------------------------------------------------------------------
 # Cached fetcher singletons (stateless after init → safe to reuse)
@@ -79,6 +94,11 @@ def _channel_fetcher() -> YouTubeChannelFetcher:
 # ---------------------------------------------------------------------------
 # Helper
 # ---------------------------------------------------------------------------
+
+async def _run(func, **kwargs) -> dict:
+    """Run a blocking fetcher in a worker thread so the server stays responsive."""
+    return await anyio.to_thread.run_sync(lambda: func(**kwargs))
+
 
 def _to_json(data: dict) -> str:
     """Serialise a result dict to a pretty-printed JSON string."""
@@ -236,7 +256,8 @@ async def youtube_fetch_transcript(params: TranscriptInput) -> str:
             - error_type (str): Exception class name if success is False
     """
     fetcher = _transcript_fetcher(params.preferred_languages)
-    result = fetcher.fetch_transcript(
+    result = await _run(
+        fetcher.fetch_transcript,
         video_url=params.video_url,
         chunk_size=params.chunk_size,
         attempt_translation=params.attempt_translation,
@@ -277,7 +298,7 @@ async def youtube_list_transcripts(params: ListTranscriptsInput) -> str:
                 - translation_languages (List[dict]): Available target languages
     """
     fetcher = _transcript_fetcher()
-    result = fetcher.get_available_transcripts(params.video_url)
+    result = await _run(fetcher.get_available_transcripts, video_url=params.video_url)
     return _to_json(result)
 
 
@@ -314,7 +335,7 @@ async def youtube_fetch_metadata(params: MetadataInput) -> str:
             - error (str): Error message if success is False
     """
     fetcher = _metadata_fetcher()
-    result = fetcher.fetch_metadata(params.video_url)
+    result = await _run(fetcher.fetch_metadata, video_url=params.video_url)
     return _to_json(result)
 
 
@@ -352,7 +373,8 @@ async def youtube_fetch_comments(params: CommentsInput) -> str:
                 - heart (bool), reply (bool), time_parsed (float UNIX timestamp)
     """
     fetcher = _comments_fetcher()
-    result = fetcher.fetch_comments(
+    result = await _run(
+        fetcher.fetch_comments,
         video_url=params.video_url,
         max_comments=params.max_comments,
         sort_by=params.sort_by,
@@ -388,7 +410,8 @@ async def youtube_search(params: SearchInput) -> str:
                 - channels: channel_id, channel, handle, url, subscriber_count, description
             - error (str): Error message if success is False
     """
-    result = _search_fetcher().search(
+    result = await _run(
+        _search_fetcher().search,
         query=params.query,
         max_results=params.max_results,
         search_type=params.search_type,
@@ -427,7 +450,8 @@ async def youtube_fetch_channel(params: ChannelInput) -> str:
             - videos (List[dict]): video_id, title, url, view_count, duration, approx_upload_date
             - error (str): Error message if success is False
     """
-    result = _channel_fetcher().fetch_channel(
+    result = await _run(
+        _channel_fetcher().fetch_channel,
         channel=params.channel,
         max_videos=params.max_videos,
         content_type=params.content_type,
