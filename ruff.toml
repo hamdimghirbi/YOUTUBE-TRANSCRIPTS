@@ -16,7 +16,11 @@ ignore = [
 
 [lint.per-file-ignores]
 "__init__.py" = ["F401"]  # Allow unused imports in __init__ files
-"tests/**" = ["E712"]      # Allow comparisons with True/False in tests
+"tests/**" = ["E402", "E712"]  # Allow sys.path setup before imports, and comparisons with True/False
+# These add advanced/ to sys.path before importing from it
+"examples.py" = ["E402"]
+"mcp/youtube_mcp.py" = ["E402"]
+"servers/api/v1/dependencies.py" = ["E402"]
 
 [format]
 quote-style = "double"

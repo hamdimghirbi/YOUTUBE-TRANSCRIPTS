@@ -19,8 +19,14 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.openapi.utils import get_openapi
 
 from . import __version__
+from .routes import (
+    channels_router,
+    comments_router,
+    metadata_router,
+    search_router,
+    transcript_router,
+)
 from .schemas import HealthResponse
-from .routes import transcript_router, metadata_router, comments_router
 
 # ============================================================================
 # Application Configuration
@@ -39,6 +45,8 @@ with intelligent multi-language support. No YouTube API key required.
 - **Transcripts**: Multi-language support, intelligent fallback, auto-translation, time-based chunking
 - **Metadata**: Title, description, views, likes, tags, categories, channel info, and more (via yt-dlp)
 - **Comments**: Fetch comments sorted by popular or recent, with reply detection (via youtube-comment-downloader)
+- **Search**: Find videos or channels (via yt-dlp)
+- **Channels**: Channel details, latest uploads and view metrics (via yt-dlp)
 
 ## Quick Start
 
@@ -115,6 +123,18 @@ app.include_router(
     responses={404: {"description": "Not found"}},
 )
 
+app.include_router(
+    search_router,
+    prefix="/api/v1",
+    responses={404: {"description": "Not found"}},
+)
+
+app.include_router(
+    channels_router,
+    prefix="/api/v1",
+    responses={404: {"description": "Not found"}},
+)
+
 # ============================================================================
 # Root Endpoints
 # ============================================================================
@@ -145,6 +165,8 @@ async def root():
             "available_transcripts": "/api/v1/transcripts/available",
             "fetch_metadata": "/api/v1/metadata/fetch",
             "fetch_comments": "/api/v1/comments/fetch",
+            "search": "/api/v1/search/fetch",
+            "fetch_channel": "/api/v1/channels/fetch",
             "health": "/health"
         }
     }
@@ -200,6 +222,14 @@ def custom_openapi():
         {
             "name": "Comments",
             "description": "Operations for fetching YouTube video comments"
+        },
+        {
+            "name": "Search",
+            "description": "Search YouTube for videos or channels"
+        },
+        {
+            "name": "Channels",
+            "description": "Channel details, latest uploads and view metrics"
         },
         {
             "name": "Health",

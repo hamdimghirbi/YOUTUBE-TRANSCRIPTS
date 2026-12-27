@@ -5,7 +5,7 @@ No API key required.
 """
 
 import re
-from typing import Dict, List, Optional
+
 from youtube_comment_downloader import YoutubeCommentDownloader
 
 
@@ -32,7 +32,7 @@ class YouTubeCommentsFetcher:
         video_url: str,
         max_comments: int = 50,
         sort_by: int = 1,
-    ) -> Dict:
+    ) -> dict:
         """
         Fetch comments for a YouTube video.
 
@@ -53,7 +53,7 @@ class YouTubeCommentsFetcher:
                 sort_by=sort_by,
             )
 
-            comments: List[Dict] = []
+            comments: list[dict] = []
             for comment in generator:
                 comments.append({
                     "id": comment.get("cid"),
@@ -97,7 +97,7 @@ def get_youtube_comments(
     video_url: str,
     max_comments: int = 50,
     sort_by: int = 1,
-) -> Dict:
+) -> dict:
     """Quick function to fetch YouTube video comments."""
     return YouTubeCommentsFetcher().fetch_comments(video_url, max_comments, sort_by)
 

@@ -5,17 +5,16 @@ This module contains all endpoints related to YouTube transcript operations.
 """
 
 from fastapi import APIRouter, HTTPException, status
-from typing import Union
 
+from ..dependencies import get_fetcher
 from ..schemas import (
-    TranscriptRequest,
-    TranscriptSuccessResponse,
-    TranscriptErrorResponse,
+    AvailableTranscriptsErrorResponse,
     AvailableTranscriptsRequest,
     AvailableTranscriptsSuccessResponse,
-    AvailableTranscriptsErrorResponse,
+    TranscriptErrorResponse,
+    TranscriptRequest,
+    TranscriptSuccessResponse,
 )
-from ..dependencies import get_fetcher
 
 router = APIRouter(
     prefix="/transcripts",
@@ -28,7 +27,7 @@ router = APIRouter(
 
 @router.post(
     "/fetch",
-    response_model=Union[TranscriptSuccessResponse, TranscriptErrorResponse],
+    response_model=TranscriptSuccessResponse | TranscriptErrorResponse,
     status_code=status.HTTP_200_OK,
     summary="Fetch YouTube transcript",
     description="""
@@ -105,9 +104,9 @@ print(response.json())
         }
     }
 )
-async def fetch_transcript(
+def fetch_transcript(
     request: TranscriptRequest
-) -> Union[TranscriptSuccessResponse, TranscriptErrorResponse]:
+) -> TranscriptSuccessResponse | TranscriptErrorResponse:
     """
     Fetch a YouTube video transcript.
 
@@ -131,12 +130,12 @@ async def fetch_transcript(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e
 
 
 @router.post(
     "/available",
-    response_model=Union[AvailableTranscriptsSuccessResponse, AvailableTranscriptsErrorResponse],
+    response_model=AvailableTranscriptsSuccessResponse | AvailableTranscriptsErrorResponse,
     status_code=status.HTTP_200_OK,
     summary="List available transcripts",
     description="""
@@ -205,9 +204,9 @@ print(response.json())
         }
     }
 )
-async def list_available_transcripts(
+def list_available_transcripts(
     request: AvailableTranscriptsRequest
-) -> Union[AvailableTranscriptsSuccessResponse, AvailableTranscriptsErrorResponse]:
+) -> AvailableTranscriptsSuccessResponse | AvailableTranscriptsErrorResponse:
     """
     List available transcripts for a YouTube video.
 
@@ -227,12 +226,12 @@ async def list_available_transcripts(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e
 
 
 @router.get(
     "/fetch",
-    response_model=Union[TranscriptSuccessResponse, TranscriptErrorResponse],
+    response_model=TranscriptSuccessResponse | TranscriptErrorResponse,
     status_code=status.HTTP_200_OK,
     summary="Fetch transcript (GET)",
     description="""
@@ -270,12 +269,12 @@ GET /api/v1/transcripts/fetch?video=dQw4w9WgXcQ&chunk_size=60&languages=en,fr
         }
     }
 )
-async def fetch_transcript_get(
+def fetch_transcript_get(
     video: str,
     languages: str = "en,fr,es,de,pt",
     chunk_size: int = 0,
     translate: bool = True
-) -> Union[TranscriptSuccessResponse, TranscriptErrorResponse]:
+) -> TranscriptSuccessResponse | TranscriptErrorResponse:
     """
     Fetch transcript via GET request.
 
@@ -302,4 +301,4 @@ async def fetch_transcript_get(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e

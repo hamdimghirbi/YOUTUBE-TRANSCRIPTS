@@ -3,13 +3,13 @@ Quick Test Script - Test Your French Video Immediately
 Run this to quickly test the enhanced YouTube transcript fetcher
 """
 
-import sys
 import os
+import sys
 
 # Add project root to path for imports
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from Projects.youtubeTranscript.advanced.youtube_transcript_fetcher import get_youtube_transcript
+from advanced.youtube_transcript_fetcher import get_youtube_transcript
 
 
 def quick_test():
@@ -116,7 +116,7 @@ def quick_test():
         print()
         print("Troubleshooting tips:")
         print("  1. Check if the video has captions (click CC button on YouTube)")
-        print("  2. Run test_advanced.py and select option 5 to see available transcripts")
+        print("  2. Run examples.py to see how to list available transcripts")
         print("  3. Try a different video to verify the setup works")
 
     print()

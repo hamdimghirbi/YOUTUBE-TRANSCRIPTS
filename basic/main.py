@@ -10,7 +10,12 @@ This script demonstrates various features of the youtube-transcript-api library:
 """
 
 from youtube_transcript_api import YouTubeTranscriptApi
-from youtube_transcript_api.formatters import JSONFormatter, TextFormatter, SRTFormatter, WebVTTFormatter
+from youtube_transcript_api.formatters import (
+    JSONFormatter,
+    SRTFormatter,
+    TextFormatter,
+    WebVTTFormatter,
+)
 
 
 def extract_video_id(url_or_id: str) -> str:
@@ -91,7 +96,7 @@ def demo():
     # 1. List available transcripts
     print("\n1. LISTING AVAILABLE TRANSCRIPTS")
     try:
-        transcript_list = list_available_transcripts(demo_video_id)
+        list_available_transcripts(demo_video_id)
     except Exception as e:
         print(f"   Error listing transcripts: {e}")
         return

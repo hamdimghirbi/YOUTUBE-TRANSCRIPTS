@@ -20,17 +20,17 @@ Run locally for testing:
     python youtube_mcp.py
 """
 
+import json
 import os
 import sys
-import json
-from pathlib import Path
 from functools import lru_cache
-from typing import Literal, Optional
+from pathlib import Path
+from typing import Literal
 
 import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import BaseModel, Field, field_validator, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 # ---------------------------------------------------------------------------
 # Path setup — import advanced/ modules without making this an installable pkg
@@ -39,11 +39,11 @@ ADVANCED_PATH = Path(__file__).parent.parent / "advanced"
 if str(ADVANCED_PATH) not in sys.path:
     sys.path.insert(0, str(ADVANCED_PATH))
 
-from youtube_transcript_fetcher import YouTubeTranscriptFetcher
-from youtube_metadata_fetcher import YouTubeMetadataFetcher
-from youtube_comments_fetcher import YouTubeCommentsFetcher
-from youtube_search_fetcher import YouTubeSearchFetcher
 from youtube_channel_fetcher import YouTubeChannelFetcher
+from youtube_comments_fetcher import YouTubeCommentsFetcher
+from youtube_metadata_fetcher import YouTubeMetadataFetcher
+from youtube_search_fetcher import YouTubeSearchFetcher
+from youtube_transcript_fetcher import YouTubeTranscriptFetcher
 
 # ---------------------------------------------------------------------------
 # MCP server instance
@@ -71,23 +71,23 @@ mcp = FastMCP(
 # Cached fetcher singletons (stateless after init → safe to reuse)
 # ---------------------------------------------------------------------------
 
-@lru_cache()
+@lru_cache
 def _transcript_fetcher(preferred_languages: str = "en,fr,es,de,pt") -> YouTubeTranscriptFetcher:
     return YouTubeTranscriptFetcher(preferred_languages=preferred_languages)
 
-@lru_cache()
+@lru_cache
 def _metadata_fetcher() -> YouTubeMetadataFetcher:
     return YouTubeMetadataFetcher()
 
-@lru_cache()
+@lru_cache
 def _comments_fetcher() -> YouTubeCommentsFetcher:
     return YouTubeCommentsFetcher()
 
-@lru_cache()
+@lru_cache
 def _search_fetcher() -> YouTubeSearchFetcher:
     return YouTubeSearchFetcher()
 
-@lru_cache()
+@lru_cache
 def _channel_fetcher() -> YouTubeChannelFetcher:
     return YouTubeChannelFetcher()
 

@@ -156,7 +156,7 @@ YOUTUBE/
 └── tests/
     ├── __init__.py
     ├── quick_test.py                  # Quick interactive test
-    └── test_advanced.py               # Comprehensive test suite
+    └── test_*.py                      # Offline pytest suite
 ```
 
 ---
@@ -411,6 +411,10 @@ curl "http://localhost:8000/health"
 | `GET` | `/api/v1/metadata/fetch` | Fetch video metadata (query parameters) |
 | `POST` | `/api/v1/comments/fetch` | Fetch video comments (JSON body) |
 | `GET` | `/api/v1/comments/fetch` | Fetch video comments (query parameters) |
+| `POST` | `/api/v1/search/fetch` | Search videos or channels (JSON body) |
+| `GET` | `/api/v1/search/fetch` | Search videos or channels (query parameters) |
+| `POST` | `/api/v1/channels/fetch` | Fetch channel details, uploads and metrics (JSON body) |
+| `GET` | `/api/v1/channels/fetch` | Fetch channel details, uploads and metrics (query parameters) |
 
 ### Request Models
 
@@ -436,6 +440,22 @@ curl "http://localhost:8000/health"
 | `video_url` | string | required | YouTube video URL or ID |
 | `max_comments` | integer | `100` | Max comments to fetch (0 = all) |
 | `sort_by` | integer | `1` | 0 = popular, 1 = recent |
+
+#### SearchRequest (POST `/api/v1/search/fetch`)
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `query` | string | required | Search terms |
+| `max_results` | integer | `10` | 1-200 |
+| `search_type` | string | `"video"` | `video` or `channel` |
+
+#### ChannelRequest (POST `/api/v1/channels/fetch`)
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `channel` | string | required | Channel URL, @handle or ID |
+| `max_videos` | integer | `30` | Latest uploads to list, 1-500 |
+| `content_type` | string | `"videos"` | `videos`, `shorts` or `streams` |
 
 ### Response Examples
 
@@ -626,12 +646,11 @@ All error responses follow the same format:
 ### Running Tests
 
 ```bash
-# Quick interactive test
-cd tests
-python quick_test.py
+# Offline test suite
+.venv\Scripts\python -m pytest
 
-# Comprehensive test suite
-python test_advanced.py
+# Quick interactive check against YouTube
+.venv\Scripts\python tests\quick_test.py
 ```
 
 ### Supported URL Formats

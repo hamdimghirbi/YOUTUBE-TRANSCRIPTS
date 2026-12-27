@@ -33,7 +33,9 @@ YOUTUBE/
 │   └── routes/
 │       ├── transcript.py             # /api/v1/transcripts/*
 │       ├── metadata.py               # /api/v1/metadata/*
-│       └── comments.py               # /api/v1/comments/*
+│       ├── comments.py               # /api/v1/comments/*
+│       ├── search.py                 # /api/v1/search/*
+│       └── channels.py               # /api/v1/channels/*
 ├── launcher/start_api.cmd            # Windows launcher (uses .venv Python directly)
 └── tests/                            # Test scripts
 ```
@@ -61,11 +63,8 @@ uv pip install -r requirements.txt --python .venv/Scripts/python.exe
 # Lint
 ruff check .
 
-# Run tests
-cd tests && python test_advanced.py
-
-# Offline tests for search and channels
-.venv\Scripts\python -m pytest tests/test_search_and_channels.py
+# Run tests (offline; needs pytest and httpx)
+.venv\Scripts\python -m pytest
 ```
 
 ## API Endpoints
@@ -76,6 +75,8 @@ cd tests && python test_advanced.py
 | POST | `/api/v1/transcripts/available` | List available transcripts |
 | POST/GET | `/api/v1/metadata/fetch` | Fetch video metadata |
 | POST/GET | `/api/v1/comments/fetch` | Fetch video comments |
+| POST/GET | `/api/v1/search/fetch` | Search videos or channels |
+| POST/GET | `/api/v1/channels/fetch` | Channel details, uploads, metrics |
 | GET | `/health` | Health check |
 | GET | `/docs` | Swagger UI |
 
@@ -92,6 +93,7 @@ cd tests && python test_advanced.py
 - `yt-dlp` metadata extraction is slower than the other two fetchers (~2-5s) because it parses the full video page.
 - `youtube-comment-downloader` fetches comments via generator — for videos with millions of comments, always set `max_comments` to avoid long waits.
 - The REST API has no authentication: it binds to 127.0.0.1 and only accepts local hosts and origins. `CORS_ORIGINS` and `ALLOWED_HOSTS` open it up.
-- Search and channel tools are exposed through the MCP server and `advanced/` only, not the REST API.
+- Fetchers block. API routes are plain `def` (FastAPI runs them in threads) and MCP tools use `_run()`: keep it that way.
+- Never print to stdout in `advanced/`: the MCP server uses stdout for its protocol.
 - yt-dlp needs a JavaScript runtime (Node 22+ or deno) for full YouTube support.
-- The `basic/main.py` script only handles transcripts (the original functionality). The metadata and comments features are in `advanced/` and the API only.
+- The `basic/main.py` script only handles transcripts (the original functionality). Everything else is in `advanced/`, the API and the MCP server.

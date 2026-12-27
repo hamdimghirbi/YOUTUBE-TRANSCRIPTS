@@ -4,10 +4,11 @@ This module contains the core logic for fetching YouTube transcripts
 with multi-language support and can be tested independently.
 """
 
-from youtube_transcript_api import YouTubeTranscriptApi
-from youtube_transcript_api._errors import TranscriptsDisabled, NoTranscriptFound
 import re
-from typing import List, Dict, Tuple, Optional
+import sys
+
+from youtube_transcript_api import YouTubeTranscriptApi
+from youtube_transcript_api._errors import NoTranscriptFound, TranscriptsDisabled
 
 
 class YouTubeTranscriptFetcher:
@@ -15,26 +16,26 @@ class YouTubeTranscriptFetcher:
     Handles fetching YouTube transcripts with multi-language support,
     automatic fallback, and translation capabilities.
     """
-    
+
     def __init__(self, preferred_languages: str = "en,fr,es,de,pt"):
         """
         Initialize the fetcher.
-        
+
         Args:
             preferred_languages: Comma-separated language codes in order of preference
         """
         self.preferred_languages = [lang.strip() for lang in preferred_languages.split(',')]
-    
+
     def extract_video_id(self, url: str) -> str:
         """
         Extract video ID from various YouTube URL formats.
-        
+
         Args:
             url: YouTube URL or video ID
-            
+
         Returns:
             Video ID as string
-            
+
         Raises:
             ValueError: If video ID cannot be extracted
         """
@@ -43,28 +44,28 @@ class YouTubeTranscriptFetcher:
             r'(?:embed\/)([0-9A-Za-z_-]{11})',   # Embed URLs
             r'^([0-9A-Za-z_-]{11})$'             # Direct video ID
         ]
-        
+
         for pattern in patterns:
             match = re.search(pattern, url)
             if match:
                 return match.group(1)
-        
+
         raise ValueError(f"Could not extract video ID from: {url}")
-    
+
     def fetch_transcript(
-        self, 
-        video_url: str, 
+        self,
+        video_url: str,
         chunk_size: int = 60,
         attempt_translation: bool = True
-    ) -> Dict:
+    ) -> dict:
         """
         Fetch transcript with intelligent language fallback.
-        
+
         Args:
             video_url: YouTube video URL or ID
             chunk_size: Duration in seconds for chunking (0 = no chunking)
             attempt_translation: Whether to attempt translation to English
-            
+
         Returns:
             Dictionary containing:
                 - success: bool
@@ -76,18 +77,18 @@ class YouTubeTranscriptFetcher:
         try:
             # Extract video ID
             video_id = self.extract_video_id(video_url)
-            
+
             # Fetch transcript data
             transcript_data, language_used, is_auto_generated = self._get_transcript_data(
-                video_id, 
+                video_id,
                 attempt_translation
             )
-            
+
             # Combine transcript entries into full text
             # Note: youtube-transcript-api v1.0.0+ returns FetchedTranscriptSnippet objects
             # with attributes (.text, .start, .duration) instead of dict-style access
             transcript_text = " ".join([entry.text for entry in transcript_data])
-            
+
             # Create metadata
             metadata = {
                 "video_id": video_id,
@@ -97,58 +98,58 @@ class YouTubeTranscriptFetcher:
                 "total_entries": len(transcript_data),
                 "duration_seconds": transcript_data[-1].start + transcript_data[-1].duration if transcript_data else 0,
             }
-            
+
             # Create response
             result = {
                 "success": True,
                 "transcript": transcript_text,
                 "metadata": metadata,
             }
-            
+
             # Create chunks if requested
             if chunk_size > 0:
                 chunks = self.create_chunks(transcript_data, chunk_size)
                 result["chunks"] = chunks
                 result["metadata"]["chunk_size"] = chunk_size
                 result["metadata"]["num_chunks"] = len(chunks)
-            
+
             return result
-            
-        except TranscriptsDisabled as e:
+
+        except TranscriptsDisabled:
             return {
                 "success": False,
-                "error": f"Transcripts are disabled for this video",
+                "error": "Transcripts are disabled for this video",
                 "error_type": "TranscriptsDisabled",
                 "video_id": video_id if 'video_id' in locals() else None,
             }
-            
-        except NoTranscriptFound as e:
+
+        except NoTranscriptFound:
             return {
                 "success": False,
                 "error": f"No transcripts found in any of the preferred languages: {self.preferred_languages}",
                 "error_type": "NoTranscriptFound",
                 "video_id": video_id if 'video_id' in locals() else None,
             }
-            
+
         except ValueError as e:
             return {
                 "success": False,
                 "error": str(e),
                 "error_type": "ValueError",
             }
-            
+
         except Exception as e:
             return {
                 "success": False,
                 "error": f"Unexpected error: {str(e)}",
                 "error_type": type(e).__name__,
             }
-    
+
     def _get_transcript_data(
         self,
         video_id: str,
         attempt_translation: bool
-    ) -> Tuple[List[Dict], str, bool]:
+    ) -> tuple[list[dict], str, bool]:
         """
         Internal method to get transcript data with language fallback.
 
@@ -187,7 +188,7 @@ class YouTubeTranscriptFetcher:
         available_transcripts = list(transcript_list)
 
         if not available_transcripts:
-            raise NoTranscriptFound("No transcripts available for this video")
+            raise NoTranscriptFound(video_id, self.preferred_languages, transcript_list)
 
         # Get the first available transcript
         first_transcript = available_transcripts[0]
@@ -205,7 +206,7 @@ class YouTubeTranscriptFetcher:
                 )
             except Exception as e:
                 # Translation failed, use original
-                print(f"Translation failed: {e}. Using original language.")
+                print(f"Translation failed: {e}. Using original language.", file=sys.stderr)
 
         # Return original transcript
         return (
@@ -213,26 +214,26 @@ class YouTubeTranscriptFetcher:
             language_used,
             is_auto_generated
         )
-    
+
     def create_chunks(
-        self, 
-        transcript_data: List[Dict], 
+        self,
+        transcript_data: list[dict],
         chunk_duration: int
-    ) -> List[str]:
+    ) -> list[str]:
         """
         Split transcript into time-based chunks.
-        
+
         Args:
             transcript_data: List of transcript entries with 'start', 'duration', 'text'
             chunk_duration: Duration of each chunk in seconds
-            
+
         Returns:
             List of chunk strings
         """
         chunks = []
         current_chunk = []
         chunk_start_time = 0
-        
+
         for entry in transcript_data:
             # If we've exceeded chunk duration, save chunk and start new one
             if entry.start - chunk_start_time >= chunk_duration and current_chunk:
@@ -241,14 +242,14 @@ class YouTubeTranscriptFetcher:
                 chunk_start_time = entry.start
 
             current_chunk.append(entry.text)
-        
+
         # Add final chunk
         if current_chunk:
             chunks.append(" ".join(current_chunk))
-        
+
         return chunks
-    
-    def get_available_transcripts(self, video_url: str) -> Dict:
+
+    def get_available_transcripts(self, video_url: str) -> dict:
         """
         Get list of available transcripts for a video without fetching them.
 
@@ -298,16 +299,16 @@ def get_youtube_transcript(
     preferred_languages: str = "en,fr,es,de,pt",
     chunk_size: int = 0,
     attempt_translation: bool = True
-) -> Dict:
+) -> dict:
     """
     Quick function to fetch a YouTube transcript.
-    
+
     Args:
         video_url: YouTube URL or video ID
         preferred_languages: Comma-separated language codes
         chunk_size: Chunk duration in seconds (0 = no chunks)
         attempt_translation: Try to translate to English
-        
+
     Returns:
         Dictionary with transcript data or error information
     """
@@ -319,4 +320,4 @@ if __name__ == "__main__":
     # Simple test when run directly
     print("YouTube Transcript Fetcher - Logic Module")
     print("This module is meant to be imported, not run directly.")
-    print("Use test_advanced.py for testing.")
+    print("See examples.py for usage.")

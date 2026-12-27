@@ -5,14 +5,13 @@ Endpoints for fetching YouTube video metadata (title, views, tags, etc.).
 """
 
 from fastapi import APIRouter, HTTPException, Query, status
-from typing import Union
 
+from ..dependencies import get_metadata_fetcher
 from ..schemas import (
+    MetadataErrorResponse,
     MetadataRequest,
     MetadataSuccessResponse,
-    MetadataErrorResponse,
 )
-from ..dependencies import get_metadata_fetcher
 
 router = APIRouter(
     prefix="/metadata",
@@ -25,7 +24,7 @@ router = APIRouter(
 
 @router.post(
     "/fetch",
-    response_model=Union[MetadataSuccessResponse, MetadataErrorResponse],
+    response_model=MetadataSuccessResponse | MetadataErrorResponse,
     summary="Fetch Video Metadata",
     description="Fetch comprehensive metadata for a YouTube video including title, description, views, likes, tags, and more. No API key required.",
     responses={
@@ -50,9 +49,9 @@ router = APIRouter(
         }
     }
 )
-async def fetch_metadata(
+def fetch_metadata(
     request: MetadataRequest,
-) -> Union[MetadataSuccessResponse, MetadataErrorResponse]:
+) -> MetadataSuccessResponse | MetadataErrorResponse:
     """Fetch full metadata for a YouTube video."""
     try:
         fetcher = get_metadata_fetcher()
@@ -67,18 +66,18 @@ async def fetch_metadata(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e
 
 
 @router.get(
     "/fetch",
-    response_model=Union[MetadataSuccessResponse, MetadataErrorResponse],
+    response_model=MetadataSuccessResponse | MetadataErrorResponse,
     summary="Fetch Video Metadata (GET)",
     description="Convenience GET endpoint for fetching video metadata via query parameters.",
 )
-async def fetch_metadata_get(
+def fetch_metadata_get(
     video: str = Query(..., description="YouTube video URL or video ID"),
-) -> Union[MetadataSuccessResponse, MetadataErrorResponse]:
+) -> MetadataSuccessResponse | MetadataErrorResponse:
     """Fetch metadata via GET with query parameters."""
     try:
         fetcher = get_metadata_fetcher()
@@ -93,4 +92,4 @@ async def fetch_metadata_get(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e

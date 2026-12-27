@@ -5,14 +5,13 @@ Endpoints for fetching YouTube video comments.
 """
 
 from fastapi import APIRouter, HTTPException, Query, status
-from typing import Union
 
+from ..dependencies import get_comments_fetcher
 from ..schemas import (
+    CommentsErrorResponse,
     CommentsRequest,
     CommentsSuccessResponse,
-    CommentsErrorResponse,
 )
-from ..dependencies import get_comments_fetcher
 
 router = APIRouter(
     prefix="/comments",
@@ -25,7 +24,7 @@ router = APIRouter(
 
 @router.post(
     "/fetch",
-    response_model=Union[CommentsSuccessResponse, CommentsErrorResponse],
+    response_model=CommentsSuccessResponse | CommentsErrorResponse,
     summary="Fetch Video Comments",
     description="Fetch comments for a YouTube video. Supports sorting by popular or recent, and limiting the number of comments returned. No API key required.",
     responses={
@@ -54,9 +53,9 @@ router = APIRouter(
         }
     }
 )
-async def fetch_comments(
+def fetch_comments(
     request: CommentsRequest,
-) -> Union[CommentsSuccessResponse, CommentsErrorResponse]:
+) -> CommentsSuccessResponse | CommentsErrorResponse:
     """Fetch comments for a YouTube video."""
     try:
         fetcher = get_comments_fetcher()
@@ -75,20 +74,20 @@ async def fetch_comments(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e
 
 
 @router.get(
     "/fetch",
-    response_model=Union[CommentsSuccessResponse, CommentsErrorResponse],
+    response_model=CommentsSuccessResponse | CommentsErrorResponse,
     summary="Fetch Video Comments (GET)",
     description="Convenience GET endpoint for fetching comments via query parameters.",
 )
-async def fetch_comments_get(
+def fetch_comments_get(
     video: str = Query(..., description="YouTube video URL or video ID"),
     max_comments: int = Query(default=100, ge=0, description="Max comments (0 = all)"),
     sort_by: int = Query(default=1, ge=0, le=1, description="0 = popular, 1 = recent"),
-) -> Union[CommentsSuccessResponse, CommentsErrorResponse]:
+) -> CommentsSuccessResponse | CommentsErrorResponse:
     """Fetch comments via GET with query parameters."""
     try:
         fetcher = get_comments_fetcher()
@@ -107,4 +106,4 @@ async def fetch_comments_get(
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Internal server error: {str(e)}"
-        )
+        ) from e

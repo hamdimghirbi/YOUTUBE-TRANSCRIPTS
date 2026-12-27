@@ -5,7 +5,7 @@ using yt-dlp without downloading the actual video.
 """
 
 import re
-from typing import Dict, Optional
+
 from yt_dlp import YoutubeDL
 
 
@@ -37,7 +37,7 @@ class YouTubeMetadataFetcher:
                 return match.group(1)
         raise ValueError(f"Could not extract video ID from: {url}")
 
-    def fetch_metadata(self, video_url: str) -> Dict:
+    def fetch_metadata(self, video_url: str) -> dict:
         """
         Fetch full metadata for a YouTube video.
 
@@ -96,7 +96,7 @@ class YouTubeMetadataFetcher:
 
 
 # Convenience function
-def get_youtube_metadata(video_url: str) -> Dict:
+def get_youtube_metadata(video_url: str) -> dict:
     """Quick function to fetch YouTube video metadata."""
     return YouTubeMetadataFetcher().fetch_metadata(video_url)
 
